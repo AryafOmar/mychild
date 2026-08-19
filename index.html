@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة طفلي | Tafli Platform</title>
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts (Tajawal) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== صفحة تسجيل الدخول ==================== -->
+    <section id="login" class="page-section fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-4">
+        <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-8 border border-white/20">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-100 text-brand-600 mb-4 shadow-inner">
+                    <i class="fa-solid fa-hands-holding-child text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">مرحباً بك في منصة طفلي</h2>
+                <p class="text-slate-500 text-sm mt-1">سجل الدخول لإدارة نظام الكفالات والأنشطة</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">البريد الإلكتروني</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
+                            <i class="fa-regular fa-envelope"></i>
+                        </span>
+                        <input type="email" id="email" required placeholder="name@example.com" class="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">كلمة المرور</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="password" required placeholder="••••••••" class="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">نوع الحساب</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
+                            <i class="fa-solid fa-user-gear"></i>
+                        </span>
+                        <select id="role" required class="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all text-sm appearance-none">
+                            <option value="">اختر نوع الدخول</option>
+                            <option value="association">كجمعية</option>
+                            <option value="sponsor">ككفيل </option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-lg shadow-brand-500/30 transition-all hover:-translate-y-0.5 active:translate-y-0">
+                    تسجيل الدخول
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ==================== الهيكل الرئيسي للنظام ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row">
+
+        <!-- شريط الملاحة الجانبي -->
+        <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col justify-between">
+            <div>
+                <div class="p-6 flex items-center gap-3 border-b border-slate-800">
+                    <div class="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                        <i class="fa-solid fa-child-reaching"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-white text-lg">منصة طفلي</h1>
+                        <span id="user-role-badge" class="text-xs text-brand-500 font-medium">لوحة التحكم</span>
+                    </div>
+                </div>
+
+                <nav class="p-4 space-y-1">
+                    <button onclick="navigateTo('association-dashboard')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition-all text-sm font-medium">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                        الرئيسية
+                    </button>
+                    <button onclick="navigateTo('children')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition-all text-sm font-medium">
+                        <i class="fa-solid fa-children w-5 text-center"></i>
+                        الأطفال
+                    </button>
+                    <button onclick="navigateTo('activities')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition-all text-sm font-medium">
+                        <i class="fa-solid fa-calendar-check w-5 text-center"></i>
+                        الأنشطة والفعاليات
+                    </button>
+                    <button id="sponsors-nav-btn" onclick="navigateTo('sponsors')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition-all text-sm font-medium">
+                        <i class="fa-solid fa-hand-holding-heart w-5 text-center"></i>
+                        إدارة الكفلاء
+                    </button>
+                </nav>
+            </div>
+
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-xl transition-all text-sm font-medium">
+                    <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
+                    تسجيل الخروج
+                </button>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="flex-1 flex flex-col min-w-0">
+
+            <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm">
+                <div class="flex items-center gap-4">
+                    <h2 id="page-title" class="text-xl font-bold text-slate-800">لوحة التحكم</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold border border-slate-200">
+                        م
+                    </div>
+                    <div class="hidden sm:block text-right">
+                        <span id="header-user-name" class="block text-sm font-bold text-slate-700">جمعية الأمل</span>
+                        <span class="block text-xs text-slate-400">حساب موثق</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-8 flex-1 overflow-y-auto">
+
+                <!-- 1. الداشبورد -->
+                <section id="association-dashboard" class="page-section space-y-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="p-3 rounded-xl bg-blue-50 text-blue-600"><i class="fa-solid fa-hand-holding-heart text-xl"></i></span>
+                            </div>
+                            <span class="text-slate-500 text-sm font-medium block">إجمالي الكفلاء</span>
+                            <span class="text-3xl font-extrabold text-slate-800 mt-1 block">120</span>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="p-3 rounded-xl bg-purple-50 text-purple-600"><i class="fa-solid fa-child text-xl"></i></span>
+                            </div>
+                            <span class="text-slate-500 text-sm font-medium block">الأطفال المسجلين</span>
+                            <span class="text-3xl font-extrabold text-slate-800 mt-1 block">80</span>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="p-3 rounded-xl bg-amber-50 text-amber-600"><i class="fa-solid fa-shapes text-xl"></i></span>
+                            </div>
+                            <span class="text-slate-500 text-sm font-medium block">الأنشطة المتاحة</span>
+                            <span class="text-3xl font-extrabold text-slate-800 mt-1 block">2</span>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="p-3 rounded-xl bg-emerald-50 text-emerald-600"><i class="fa-solid fa-vault text-xl"></i></span>
+                            </div>
+                            <span class="text-slate-500 text-sm font-medium block">إجمالي التبرعات</span>
+                            <span class="text-3xl font-extrabold text-slate-800 mt-1 block">150,000 <span class="text-sm font-normal text-slate-500">ر.س</span></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">معدل التبرعات والأنشطة خلال العام</h3>
+                        <div class="h-64">
+                            <canvas id="dashboardChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. صفحة الأطفال -->
+                <section id="children" class="page-section hidden space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-bold text-slate-800">قائمة الأطفال</h3>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-xs font-semibold border-b border-slate-100">
+                                        <th class="p-4">اسم الطفل</th>
+                                        <th class="p-4">العمر</th>
+                                        <th class="p-4">نوع الكفالة</th>
+                                        <th class="p-4">نسبة الحضور</th>
+                                        <th class="p-4 text-center">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="children-table-body" class="divide-y divide-slate-100 text-sm">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. صفحة الأنشطة والفعاليات -->
+                <section id="activities" class="page-section hidden space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-bold text-slate-800">الأنشطة والفعاليات القادمة</h3>
+                    </div>
+
+                    <div id="activities-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    </div>
+                </section>
+
+                <!-- 4. صفحة إدارة الكفلاء -->
+                <section id="sponsors" class="page-section hidden space-y-6">
+                    <h3 class="text-xl font-bold text-slate-800">إدارة الكفلاء والمتبرعين</h3>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs font-semibold border-b border-slate-100">
+                                    <th class="p-4">اسم الكفيل</th>
+                                    <th class="p-4">عدد المكفولين</th>
+                                    <th class="p-4">إجمالي المساهمات</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="p-4 font-bold text-slate-800">محمد العتيبي</td>
+                                    <td class="p-4 text-slate-600">2 أطفال</td>
+                                    <td class="p-4 font-semibold text-emerald-600">5,400 ر.س</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="p-4 font-bold text-slate-800">نورة السبيعي</td>
+                                    <td class="p-4 text-slate-600">طفل واحد</td>
+                                    <td class="p-4 font-semibold text-emerald-600">1,200 ر.س</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 5. صفحة ملف الطفل -->
+                <section id="child-profile" class="page-section hidden space-y-6">
+                    <div class="flex items-center gap-4">
+                        <button onclick="navigateTo('children')" class="p-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 transition-colors">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <h3 class="text-xl font-bold text-slate-800">ملف الطفل التفصيلي</h3>
+                    </div>
+
+                    <div id="profile-content">
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const state = {
+            currentUserRole: '',
+            // الكفيل الحالي (محمد العتيبي - يحمل الكفالات المحددة)
+            currentSponsorId: 101,
+            children: [
+                { id: 1, name: 'أحمد محمد', age: '10 سنوات', type: 'شاملة', attendance: '75%', sponsorId: 101, activities: [1] },
+                { id: 2, name: 'سارة خالد', age: '8 سنوات', type: 'تعليمية', attendance: '90%', sponsorId: 101, activities: [] },
+                { id: 3, name: 'علي حسن', age: '11 سنة', type: 'صحية', attendance: '85%', sponsorId: 102, activities: [1] }
+            ],
+            activities: [
+                { id: 1, title: 'فعالية الرسم الإبداعي', date: '1 أغسطس 2026', location: 'مبنى الجمعية', category: 'ورشة عمل', img: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80', desc: 'نشاط تفاعلي لتنمية مهارات التعبير الفني والإبداع لدى الأطفال.' },
+                { id: 2, title: 'ورشة مهارات الحياة', date: '10 أغسطس 2026', location: 'قاعة الأنشطة', category: 'تطوير مهارات', img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80', desc: 'تدريب عملي على أساسيات التواصل الفعال وحل المشكلات.' }
+            ]
+        };
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = document.getElementById('role').value;
+            if(!role) return;
+
+            state.currentUserRole = role;
+
+            const sponsorsNavBtn = document.getElementById('sponsors-nav-btn');
+            const badge = document.getElementById('user-role-badge');
+            const userName = document.getElementById('header-user-name');
+
+            if(role === 'sponsor') {
+                sponsorsNavBtn.classList.add('hidden');
+                badge.innerText = 'حساب كفيل';
+                userName.innerText = 'أرياف عمر';
+            } else {
+                sponsorsNavBtn.classList.remove('hidden');
+                badge.innerText = 'لوحة تحكم الجمعية';
+                userName.innerText = 'جمعية الأمل';
+            }
+
+            document.getElementById('login').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            renderChildrenTable();
+            renderActivities();
+            initChart();
+            navigateTo('association-dashboard');
+        }
+
+        function logout() {
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login').classList.remove('hidden');
+        }
+
+        function navigateTo(sectionId) {
+            document.querySelectorAll('.page-section').forEach(sec => {
+                if(sec.id !== 'login') sec.classList.add('hidden');
+            });
+
+            const target = document.getElementById(sectionId);
+            if(target) target.classList.remove('hidden');
+
+            const titles = {
+                'association-dashboard': 'لوحة التحكم الرئيسية',
+                'children': 'إدارة الأطفال',
+                'activities': 'الأنشطة والفعاليات',
+                'sponsors': 'قائمة الكفلاء',
+                'child-profile': 'تفاصيل ملف الطفل'
+            };
+            document.getElementById('page-title').innerText = titles[sectionId] || 'لوحة التحكم';
+        }
+
+        function renderChildrenTable() {
+            const tbody = document.getElementById('children-table-body');
+            tbody.innerHTML = state.children.map(child => `
+                <tr class="hover:bg-slate-50/50 transition-colors">
+                    <td class="p-4 font-bold text-slate-800 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+                            ${child.name.charAt(0)}
+                        </div>
+                        ${child.name}
+                    </td>
+                    <td class="p-4 text-slate-600">${child.age}</td>
+                    <td class="p-4"><span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full text-xs font-semibold">${child.type}</span></td>
+                    <td class="p-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-24 bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div class="bg-brand-500 h-full rounded-full" style="width: ${child.attendance}"></div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-600">${child.attendance}</span>
+                        </div>
+                    </td>
+                    <td class="p-4 text-center">
+                        <button onclick="viewChildProfile(${child.id})" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition-colors">
+                            عرض الملف والأنشطة
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // عرض الأنشطة باختلاف نوع الحساب (جمعية أم كفيل)
+        function renderActivities() {
+            const container = document.getElementById('activities-list');
+            const isAssociation = state.currentUserRole === 'association';
+
+            container.innerHTML = state.activities.map(act => {
+                // الأطفال المسجلون حالياً بهذا النشاط
+                const registeredChildren = state.children.filter(c => c.activities.includes(act.id));
+                const registeredCount = registeredChildren.length;
+
+                // إذا كان المستخدم كفيل: جلب الأطفال المكفولين لديه لتحديد خيارات التسجيل
+                const mySponsoredChildren = state.children.filter(c => c.sponsorId === state.currentSponsorId);
+
+                return `
+                <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                    <div class="h-48 bg-slate-200 relative overflow-hidden">
+                        <img src="${act.img}" class="w-full h-full object-cover" alt="${act.title}">
+                        <span class="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-brand-700">${act.category}</span>
+                    </div>
+                    
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800 mb-2">${act.title}</h4>
+                            <p class="text-slate-500 text-sm leading-relaxed">${act.desc}</p>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span class="flex items-center gap-1.5"><i class="fa-regular fa-calendar text-brand-600"></i> ${act.date}</span>
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-brand-600"></i> ${act.location}</span>
+                        </div>
+
+                        ${isAssociation ? `
+                            <!-- ================= 1. عرض الجمعية ================= -->
+                            <div class="bg-slate-50 border border-slate-100 rounded-xl p-4 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-slate-700 flex items-center gap-2">
+                                        <i class="fa-solid fa-users text-brand-600"></i> إجمالي المسجلين:
+                                    </span>
+                                    <span class="px-2.5 py-1 bg-brand-100 text-brand-800 font-extrabold rounded-lg text-xs">
+                                        ${registeredCount} ${registeredCount === 1 ? 'طفل' : 'أطفال'}
+                                    </span>
+                                </div>
+                                
+                                <div class="border-t border-slate-200/60 pt-2">
+                                    <span class="text-[11px] font-semibold text-slate-400 block mb-2">قائمة الأطفال المسجلين:</span>
+                                    ${registeredCount > 0 ? `
+                                        <div class="flex flex-wrap gap-1.5">
+                                            ${registeredChildren.map(c => `
+                                                <button onclick="viewChildProfile(${c.id})" class="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-brand-500 hover:text-brand-600 px-2.5 py-1 rounded-lg text-xs text-slate-700 font-medium transition-all shadow-sm">
+                                                    <i class="fa-solid fa-child text-brand-500 text-[10px]"></i>
+                                                    ${c.name}
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                    ` : `
+                                        <span class="text-xs text-slate-400 italic">لا يوجد أطفال مسجلون في هذه الفعالية بعد.</span>
+                                    `}
+                                </div>
+                            </div>
+                        ` : `
+                            <!-- ================= 2. عرض الكفيل ================= -->
+                            <div class="bg-emerald-50/50 border border-emerald-100 rounded-xl p-4 space-y-3">
+                                <label class="block text-xs font-bold text-slate-700">تسجيل طفل مكفول في النشاط:</label>
+                                <div class="flex gap-2">
+                                    <select id="sponsor-child-select-${act.id}" class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-brand-500 outline-none">
+                                        <option value="">-- اختر الطفل --</option>
+                                        ${mySponsoredChildren.map(c => {
+                                            const isRegistered = c.activities.includes(act.id);
+                                            return `<option value="${c.id}" ${isRegistered ? 'disabled' : ''}>
+                                                ${c.name} ${isRegistered ? '(مسجل مسبقاً)' : ''}
+                                            </option>`;
+                                        }).join('')}
+                                    </select>
+                                    <button onclick="registerChildBySponsor(${act.id})" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors shadow-sm whitespace-nowrap">
+                                        تسجيل
+                                    </button>
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // دالة تمكن الكفيل من تسجيل الطفل بالفعالية
+        function registerChildBySponsor(activityId) {
+            const selectEl = document.getElementById(`sponsor-child-select-${activityId}`);
+            const childId = parseInt(selectEl.value);
+
+            if(!childId) {
+                alert('يرجى اختيار طفل لتسجيله في الفعالية.');
+                return;
+            }
+
+            const child = state.children.find(c => c.id === childId);
+            if(child && !child.activities.includes(activityId)) {
+                child.activities.push(activityId);
+                alert(`تم تسجيل الطفل (${child.name}) في النشاط بنجاح!`);
+                renderActivities();
+            }
+        }
+
+        function viewChildProfile(childId) {
+            const child = state.children.find(c => c.id === childId);
+            if(!child) return;
+
+            const registeredActivities = state.activities.filter(a => child.activities.includes(a.id));
+
+            const container = document.getElementById('profile-content');
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-100 p-8 shadow-sm flex flex-col md:flex-row gap-8 items-start">
+                        <div class="w-24 h-24 rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-3xl shadow-inner flex-shrink-0">
+                            ${child.name.charAt(0)}
+                        </div>
+                        <div class="space-y-4 flex-1">
+                            <div>
+                                <h4 class="text-2xl font-extrabold text-slate-800">${child.name}</h4>
+                                <p class="text-slate-400 text-sm">معرف الطفل: #CH-80${child.id}</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
+                                <div>
+                                    <span class="text-xs text-slate-400 block mb-1">العمر</span>
+                                    <span class="font-bold text-slate-700">${child.age}</span>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-slate-400 block mb-1">نوع الكفالة</span>
+                                    <span class="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-semibold">${child.type}</span>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-slate-400 block mb-1">نسبة الحضور</span>
+                                    <span class="font-bold text-brand-600">${child.attendance}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+                        <h4 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-check text-brand-600"></i>
+                            الأنشطة المسجل فيها (${registeredActivities.length})
+                        </h4>
+                        ${registeredActivities.length > 0 ? `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                ${registeredActivities.map(act => `
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-4">
+                                        <img src="${act.img}" class="w-16 h-16 rounded-lg object-cover">
+                                        <div>
+                                            <h5 class="font-bold text-slate-800 text-sm">${act.title}</h5>
+                                            <span class="text-xs text-slate-500 block mt-1"><i class="fa-regular fa-calendar"></i> ${act.date}</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="text-center py-8 text-slate-400">
+                                <i class="fa-solid fa-folder-open text-3xl mb-2 block"></i>
+                                لم يتم تسجيل الطفل في أي نشاط حتى الآن.
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+
+            navigateTo('child-profile');
+        }
+
+        let chartInstance = null;
+        function initChart() {
+            const ctx = document.getElementById('dashboardChart');
+            if(!ctx) return;
+            if(chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+                    datasets: [{
+                        label: 'التبرعات (ر.س)',
+                        data: [12000, 19000, 15000, 25000, 22000, 30000],
+                        borderColor: '#16a34a',
+                        backgroundColor: 'rgba(22, 163, 74, 0.05)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
